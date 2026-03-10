@@ -1,0 +1,47 @@
+# ============================================================
+# TimeCopilot Stock Forecaster - Requirements
+# ============================================================
+# Install with: pip install -r requirements.txt
+
+# --- Core TimeCopilot Framework ---
+timecopilot>=0.0.23        # Main agentic forecasting framework
+
+# --- Data Fetching ---
+yfinance>=0.2.40            # Yahoo Finance API (free, no key needed)
+pandas>=2.0.0               # Data manipulation
+numpy>=1.24.0               # Numerical computing
+
+# --- TimeCopilot Model Dependencies ---
+# Statistical models
+statsforecast>=1.7.0        # AutoARIMA, AutoETS, Theta, SeasonalNaive
+
+# Machine Learning models
+mlforecast>=0.13.0          # AutoLGBM
+lightgbm>=4.0.0             # Required by mlforecast
+
+# Neural Network models
+neuralforecast>=1.7.0       # AutoNHITS, AutoTFT
+
+# Foundation Models (install separately if needed)
+# chronos-forecasting        # Amazon Chronos (heavy, needs torch)
+# timesfm                    # Google TimesFM (heavy)
+
+# --- LLM Providers (choose at least one) ---
+openai>=1.0.0               # For GPT-4o as the agent brain
+# anthropic>=0.25.0         # Uncomment for Claude as agent brain
+
+# --- Web Backend (FastAPI) ---
+fastapi>=0.110.0            # REST API framework
+uvicorn>=0.27.0             # ASGI server
+python-multipart>=0.0.9     # File upload support
+pydantic>=2.0.0             # Data validation
+
+# --- Utilities ---
+python-dotenv>=1.0.0        # Load .env files for API keys
+tqdm>=4.66.0                # Progress bars
+requests>=2.31.0            # HTTP requests
+pytz>=2024.1                # Timezone handling (India: Asia/Kolkata)
+
+# --- Optional: Visualization ---
+matplotlib>=3.8.0           # Plotting forecasts
+plotly>=5.20.0              # Interactive charts

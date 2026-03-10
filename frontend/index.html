@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TC TimeCopilot AGENTIC STOCK FORECASTER</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ── HEADER ─────────────────────────────────────────────────── -->
+    <header id="main-header">
+        <div class="header-brand">
+            <div class="brand-mark">TC</div>
+            <div>
+                <div class="brand-name">Time<span>Copilot</span></div>
+                <div class="brand-sub">AGENTIC STOCK FORECASTER · 100 COMPANIES</div>
+            </div>
+        </div>
+        <div class="header-indices">
+            <div class="index-item">
+                <span class="ix-name">NIFTY 50</span>
+                <span class="ix-val up">22,634</span>
+            </div>
+            <div class="index-item">
+                <span class="ix-name">SENSEX</span>
+                <span class="ix-val up">74,842</span>
+            </div>
+            <div class="index-item">
+                <span class="ix-name">NASDAQ</span>
+                <span class="ix-val up">18,290</span>
+            </div>
+            <div class="index-item">
+                <span class="ix-name">USD/INR</span>
+                <span class="ix-val dn">83.42</span>
+            </div>
+        </div>
+        <div class="header-controls">
+            <div class="live-badge">
+                <div class="dot"></div>
+                LIVE DATA
+            </div>
+            <button class="btn-refresh" onclick="refreshAll()">↻ Refresh</button>
+        </div>
+    </header>
+
+    <!-- ── STATS BAR ──────────────────────────────────────────────── -->
+    <div class="stats-bar">
+        <div class="stat-box">
+            <div class="s-val" id="stat-total">-</div>
+            <div class="s-lbl">Companies</div>
+        </div>
+        <div class="stat-box">
+            <div class="s-val" id="stat-buy">-</div>
+            <div class="s-lbl">BUY Signals</div>
+        </div>
+        <div class="stat-box">
+            <div class="s-val" id="stat-sell">-</div>
+            <div class="s-lbl">SELL Signals</div>
+        </div>
+        <div class="stat-box">
+            <div class="s-val" id="stat-hold">-</div>
+            <div class="s-lbl">HOLD Signals</div>
+        </div>
+        <div class="stat-box">
+            <div class="s-val" id="stat-avg-conf">-</div>
+            <div class="s-lbl">Avg Confidence</div>
+        </div>
+        <div class="stat-box">
+            <div class="s-val" id="stat-backend">?</div>
+            <div class="s-lbl">API Status</div>
+        </div>
+    </div>
+
+    <!-- ── FILTER BAR ─────────────────────────────────────────────── -->
+    <div class="filter-bar">
+        <input type="text" class="search-input" id="search-input" placeholder="🔍 Search company, ticker, sector..."
+            oninput="filterTable()">
+
+        <div class="filter-group">
+            <label>Market</label>
+            <select id="filter-market" onchange="filterTable()">
+                <option value="all">All Markets</option>
+                <option value="india">India</option>
+                <option value="us">US</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Sector</label>
+            <select id="filter-sector" onchange="filterTable()">
+                <option value="all">All Sectors</option>
+                <!-- Categories can be added here or kept generic for dynamic filtering but 'all' handles the core functionality for now -->
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Signal</label>
+            <select id="filter-signal" onchange="filterTable()">
+                <option value="all">All Signals</option>
+                <option value="BUY">BUY</option>
+                <option value="SELL">SELL</option>
+                <option value="HOLD">HOLD</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Horizon</label>
+            <select id="filter-horizon" onchange="updateHorizon()">
+                <option value="7">7 Days</option>
+                <option value="30" selected>30 Days</option>
+                <option value="90">90 Days</option>
+            </select>
+        </div>
+
+        <button class="btn-forecast-all" onclick="batchForecast()">⚡ Forecast All (via TimeCopilot)</button>
+    </div>
+
+    <!-- ── TABLE ──────────────────────────────────────────────────── -->
+    <div class="table-outer">
+        <div class="table-scroller">
+            <table>
+                <thead>
+                    <tr>
+                        <th onclick="sortTable('rank')">#</th>
+                        <th onclick="sortTable('ticker')">TICKER ↕</th>
+                        <th onclick="sortTable('company')">COMPANY ↕</th>
+                        <th onclick="sortTable('sector')">SECTOR</th>
+                        <th>EXCH</th>
+                        <th onclick="sortTable('open')">OPEN ↕</th>
+                        <th onclick="sortTable('high')">HIGH ↕</th>
+                        <th onclick="sortTable('low')">LOW ↕</th>
+                        <th onclick="sortTable('close')">CLOSE ↕</th>
+                        <th onclick="sortTable('change')">CHG% ↕</th>
+                        <th>VOLUME</th>
+                        <th onclick="sortTable('forecast')">FORECAST ↕</th>
+                        <th onclick="sortTable('fchg')">PROJ CHG% ↕</th>
+                        <th>CONF</th>
+                        <th onclick="sortTable('signal')">SIGNAL ↕</th>
+                        <th>CHART</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="stock-tbody">
+                    <!-- Populated by app.js -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── MODAL ──────────────────────────────────────────────────── -->
+    <div id="modal-overlay">
+        <div id="modal">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+
+            <div class="modal-header">
+                <div>
+                    <div class="modal-ticker" id="m-ticker">TICKER</div>
+                    <div class="modal-company" id="m-company">Company Name</div>
+                    <div class="modal-meta" id="m-meta">Sector · Exchange · Horizon</div>
+                </div>
+                <div class="modal-signal-box">
+                    <div class="modal-price" id="m-price">0.00</div>
+                    <span class="signal-pill" id="m-signal-pill">HOLD</span>
+                </div>
+            </div>
+
+            <div class="modal-tabs">
+                <button class="m-tab active" onclick="switchMTab('chart')">📈 Price Chart</button>
+                <button class="m-tab" onclick="switchMTab('ohlcv')">📋 OHLCV Data</button>
+                <button class="m-tab" onclick="switchMTab('forecast')">🤖 Forecast</button>
+                <button class="m-tab" onclick="switchMTab('query')">💬 Ask AI</button>
+            </div>
+
+            <div id="mtab-chart" class="m-tab-content active" style="height:350px; position:relative;">
+                <canvas id="price-chart"></canvas>
+            </div>
+
+            <div id="mtab-ohlcv" class="m-tab-content">
+                <div class="ohlcv-grid">
+                    <div class="ohlcv-kv"><span>Open</span><strong id="m-open">—</strong></div>
+                    <div class="ohlcv-kv"><span>High</span><strong id="m-high">—</strong></div>
+                    <div class="ohlcv-kv"><span>Low</span><strong id="m-low">—</strong></div>
+                    <div class="ohlcv-kv"><span>Close</span><strong id="m-close">—</strong></div>
+                    <div class="ohlcv-kv"><span>Volume</span><strong id="m-vol">—</strong></div>
+                    <div class="ohlcv-kv"><span>52W High</span><strong id="m-52h">—</strong></div>
+                    <div class="ohlcv-kv"><span>52W Low</span><strong id="m-52l">—</strong></div>
+                    <div class="ohlcv-kv"><span>Data Points</span><strong id="m-pts">—</strong></div>
+                </div>
+            </div>
+
+            <div id="mtab-forecast" class="m-tab-content">
+                <div class="forecast-summary">
+                    <div class="fs-item"><span>Forecast Price</span><strong id="m-fcast-price">—</strong></div>
+                    <div class="fs-item"><span>Projected Change</span><strong id="m-fcast-chg">—</strong></div>
+                    <div class="fs-item"><span>Confidence</span><strong id="m-conf">—</strong></div>
+                    <div class="fs-item"><span>Best Model</span><strong id="m-model">—</strong></div>
+                </div>
+            </div>
+
+            <div id="mtab-query" class="m-tab-content">
+                <div class="query-box">
+                    <input type="text" id="query-input" class="query-input"
+                        placeholder="Ask: Will this stock rise above ₹3000 in 30 days?">
+                    <button class="query-btn" onclick="runQuery()">Ask TimeCopilot Agent</button>
+                </div>
+                <div class="query-response" id="query-response">Ask a question about this stock above. The TimeCopilot
+                    agent will analyze the data and respond.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── TOAST ──────────────────────────────────────────────────── -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ── FOOTER ─────────────────────────────────────────────────── -->
+    <footer>
+        <div>TimeCopilot · arXiv:2509.00616v3 · NeurIPS 2025 · GitHub · Docs</div>
+        <div>⚠️ Not financial advice. For research/educational use only. Data via Yahoo Finance.</div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
